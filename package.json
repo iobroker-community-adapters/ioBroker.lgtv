@@ -46,7 +46,7 @@
     "@types/node-ssdp": "^4.0.5",
     "@types/wol": "^1.0.4",
     "@types/ws": "^8.18.2",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "~6.0.3"
   },
   "main": "build/main.js",
