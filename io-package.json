@@ -235,6 +235,26 @@
   },
   "instanceObjects": [
     {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Information",
+          "de": "Informationen",
+          "ru": "Информация",
+          "pt": "Informação",
+          "nl": "Informatie",
+          "fr": "Informations",
+          "it": "Informazioni",
+          "es": "Información",
+          "pl": "Informacje",
+          "uk": "Інформація",
+          "zh-cn": "信息"
+        }
+      },
+      "native": {}
+    },
+    {
       "_id": "info.connection",
       "type": "state",
       "common": {
@@ -635,6 +655,26 @@
         "type": "object",
         "read": true,
         "write": true
+      },
+      "native": {}
+    },
+    {
+      "_id": "remote",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Remote control",
+          "de": "Fernbedienung",
+          "ru": "Пульт дистанционного управления",
+          "pt": "Controle remoto",
+          "nl": "Afstandsbediening",
+          "fr": "Télécommande",
+          "it": "Telecomando",
+          "es": "Mando a distancia",
+          "pl": "Pilot zdalnego sterowania",
+          "uk": "Пульт дистанційного керування",
+          "zh-cn": "遥控器"
+        }
       },
       "native": {}
     },

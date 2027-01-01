@@ -7,6 +7,47 @@ const NS = 'lgtv.0';
 // Run integration tests - See https://github.com/ioBroker/testing for a detailed explanation and further options
 tests.integration(path.join(__dirname, '..'), {
     defineAdditionalTests({ suite }) {
+        suite('Information and remote control object hierarchy', getHarness => {
+            it('has a parent channel for every information and remote control state on installation', async () => {
+                const harness = getHarness();
+                const { instanceObjects } = require('../io-package.json');
+                for (const id of ['info', 'remote']) {
+                    assert.equal((await harness.objects.getObjectAsync(`${NS}.${id}`))?.type, 'channel');
+                    for (const object of instanceObjects.filter(object => object._id.startsWith(`${id}.`))) {
+                        assert.equal((await harness.objects.getObjectAsync(`${NS}.${object._id}`))?.type, 'state', object._id);
+                    }
+                }
+            });
+
+            it('recreates missing channels on startup without deleting their child objects', async function () {
+                this.timeout(60_000);
+                const harness = getHarness();
+                // Recreate a pre-fix installation after the controller receives the updated instanceObjects.
+                for (const id of ['info', 'remote']) {
+                    await harness.objects.delObjectAsync(`${NS}.${id}`);
+                    assert.ok(!(await harness.objects.getObjectAsync(`${NS}.${id}`)));
+                }
+                const childIds = [`${NS}.info.connection`, `${NS}.remote.red`];
+                for (const id of childIds) {
+                    assert.equal((await harness.objects.getObjectAsync(id))?.type, 'state');
+                }
+                await harness.states.setStateAsync(childIds[0], { val: false, ack: true });
+                await harness.states.setStateAsync(childIds[1], { val: true, ack: true });
+                // Leave the TV IP unset: no TV connection or remote commands are possible.
+                await harness.changeAdapterConfig('lgtv', { native: { ip: '' } });
+                await harness.startAdapterAndWait();
+                for (const id of ['info', 'remote']) {
+                    assert.equal((await harness.objects.getObjectAsync(`${NS}.${id}`))?.type, 'channel');
+                }
+                for (const id of childIds) {
+                    assert.equal((await harness.objects.getObjectAsync(id))?.type, 'state');
+                }
+                assert.equal((await harness.states.getStateAsync(childIds[0]))?.val, false);
+                assert.equal((await harness.states.getStateAsync(childIds[1]))?.val, true);
+                await harness.stopAdapter();
+            });
+        });
+
         suite('Type-detector', getHarness => {
             it('detects the channel tv as device type tv', async function () {
                 this.timeout(60_000);
